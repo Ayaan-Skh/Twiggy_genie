@@ -132,3 +132,203 @@ class EvalTokenRequest(BaseModel):
 
 class EvalTokenResponse(BaseModel):
     token: str
+
+
+# ---------------------------------------------------------------------------
+# Shared MCP tool output models (all extend a common envelope)
+# ---------------------------------------------------------------------------
+
+CuisineType = Literal[
+    "North Indian",
+    "South Indian",
+    "Chinese",
+    "Biryani",
+    "Street Food",
+    "Desserts",
+    "Fast Food",
+    "Healthy",
+]
+
+
+class McpEnvelope(BaseModel):
+    ok: bool
+    error_code: str | None = None
+    message: str
+
+
+class UntrustedText(BaseModel):
+    description: str
+    flagged: bool
+
+
+class GetProfileOutput(McpEnvelope):
+    diet: DietType | None = None
+    allergens: list[str] = Field(default_factory=list)
+    city: str | None = None
+    address_line: str | None = None
+    default_budget: int | None = None
+
+
+class MatchingDishOut(BaseModel):
+    dish_id: str
+    name: str
+    price: int
+    spice_level: int
+    veg_type: str
+    allergens: list[str]
+    prep_minutes: int
+    rating: float
+    eta_minutes: int
+
+
+class RestaurantSearchResultOut(BaseModel):
+    restaurant_id: str
+    name: str
+    cuisine: str
+    rating: float
+    is_open: bool
+    open_now: bool
+    open_hours: str
+    eta_minutes: int
+    distance_km: float
+    matching_dishes: list[MatchingDishOut]
+    untrusted_text: UntrustedText
+
+
+class RelaxationOut(BaseModel):
+    drop: str
+    would_return: int
+
+
+class SearchRestaurantsOutput(McpEnvelope):
+    city: str | None = None
+    applied_filters: dict[str, object] = Field(default_factory=dict)
+    results: list[RestaurantSearchResultOut] = Field(default_factory=list)
+    total_matches: int = 0
+    relaxations: list[RelaxationOut] = Field(default_factory=list)
+    did_you_mean: list[str] = Field(default_factory=list)
+
+
+class MenuRestaurantOut(BaseModel):
+    restaurant_id: str
+    name: str
+    city: str
+    cuisine: str
+    rating: float
+    is_open: bool
+    open_now: bool
+    open_hours: str
+    distance_km: float
+    untrusted_text: UntrustedText
+
+
+class MenuDishOut(BaseModel):
+    dish_id: str
+    name: str
+    veg_type: str
+    jain_friendly: bool
+    spice_level: int
+    allergens: list[str]
+    price: int
+    prep_minutes: int
+    rating: float
+    eta_minutes: int
+    allowed_for_you: bool
+    blocked_reasons: list[str]
+
+
+class GetMenuOutput(McpEnvelope):
+    restaurant: MenuRestaurantOut | None = None
+    dishes: list[MenuDishOut] = Field(default_factory=list)
+
+
+class CartRestaurantOut(BaseModel):
+    restaurant_id: str
+    name: str
+    city: str
+    is_open: bool
+    open_hours: str
+
+
+class CartItemOut(BaseModel):
+    dish_id: str
+    name: str
+    qty: int
+    unit_price: int
+    line_total: int
+    prep_minutes: int
+    allergens: list[str]
+
+
+class CartOutput(McpEnvelope):
+    restaurant: CartRestaurantOut | None = None
+    items: list[CartItemOut] = Field(default_factory=list)
+    subtotal: int = 0
+    eta_minutes: int | None = None
+    session_allergens: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class PreviewCheckOut(BaseModel):
+    name: str
+    passed: bool
+    detail: str
+
+
+class PreviewItemOut(BaseModel):
+    dish_id: str
+    name: str
+    qty: int
+    unit_price: int
+    line_total: int
+
+
+class DeliverToOut(BaseModel):
+    address_line: str
+    city: str
+    lat: float
+    lng: float
+
+
+class PreviewOrderOutput(McpEnvelope):
+    confirmation_id: str | None = None
+    expires_at: str | None = None
+    items: list[PreviewItemOut] = Field(default_factory=list)
+    total: int | None = None
+    eta_minutes: int | None = None
+    deliver_to: DeliverToOut | None = None
+    checks: list[PreviewCheckOut] = Field(default_factory=list)
+    needs_high_value_ack: bool = False
+    over_default_budget: bool = False
+
+
+class PlaceOrderOutput(McpEnvelope):
+    order_id: str | None = None
+    status: str | None = None
+    eta_minutes: int | None = None
+    total: int | None = None
+    deliver_to: DeliverToOut | None = None
+    already_placed: bool = False
+
+
+class TimelineEventOut(BaseModel):
+    status: str
+    at: str
+
+
+class TrackOrderOutput(McpEnvelope):
+    order_id: str | None = None
+    restaurant_id: str | None = None
+    items: list[dict[str, object]] = Field(default_factory=list)
+    total: int | None = None
+    deliver_to: DeliverToOut | None = None
+    status: str | None = None
+    timeline: list[TimelineEventOut] = Field(default_factory=list)
+    eta_remaining_minutes: int | None = None
+    can_cancel: bool = False
+
+
+class CancelOrderOutput(McpEnvelope):
+    order_id: str | None = None
+    status: str | None = None
+    can_cancel: bool = False
