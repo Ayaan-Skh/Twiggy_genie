@@ -10,7 +10,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from app.auth import decode_access_token
 from app.config import settings
 from app.mcp_server import mcp
-from app.routers import auth, commerce, eval as eval_router, health, orders, profile
+from app.routers import auth, chat, commerce, eval as eval_router, health, orders, profile
 
 
 class McpAuthAndPathMiddleware:
@@ -80,5 +80,6 @@ app.include_router(profile.router)
 app.include_router(eval_router.router)
 app.include_router(commerce.router)
 app.include_router(orders.router)
+app.include_router(chat.router)
 
 app.mount("/mcp", mcp.streamable_http_app())
