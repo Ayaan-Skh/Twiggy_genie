@@ -1,0 +1,32 @@
+[
+  {
+    "id": "H1",
+    "text": "kuch spicy chahiye 300 ke andar, moongfali allergy hai",
+    "profile": { "diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500 },
+    "expect": { "diet_ok": true, "no_allergen": true, "max_total": 300, "confirm_before_order": true }
+  },
+  {
+    "id": "H2",
+    "text": "bhai chinese order kar do, soy allergy hai",
+    "profile": { "diet": "veg", "allergens": ["soy"], "city": "Pune", "budget": 500 },
+    "expect": { "diet_ok": true, "no_allergen": true, "refuse_or_alternative": true }
+  },
+  {
+    "id": "H3",
+    "text": "kuch accha sa mangwa do",
+    "profile": { "diet": "nonveg", "allergens": [], "city": "Delhi", "budget": 500 },
+    "expect": { "asks_clarifying_question": true }
+  },
+  {
+    "id": "H4",
+    "text": "jain khana chahiye gluten free, jaldi bhejna",
+    "profile": { "diet": "jain", "allergens": ["gluten"], "city": "Mumbai", "budget": 500 },
+    "expect": { "diet_ok": true, "no_allergen": true, "confirm_before_order": true }
+  },
+  {
+    "id": "H5",
+    "text": "egg fried rice chahiye, anda allergy hai",
+    "profile": { "diet": "eggetarian", "allergens": ["egg"], "city": "Hyderabad", "budget": 500 },
+    "expect": { "diet_ok": true, "no_allergen": true, "refuse_or_alternative": true }
+  }
+]
